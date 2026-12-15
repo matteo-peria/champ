@@ -74,25 +74,6 @@ module qmckl_data
   public :: qmckl_no_wf_corsamp, qmckl_ctx_wf, use_qmckl_orbitals_corsamp
   save
 
-contains
-
-  subroutine abort_qmckl(context, rc)
-    use iso_fortran_env, only: error_unit, output_unit
-    integer(qmckl_context), intent(in) :: context
-    integer(qmckl_exit_code), intent(in) :: rc
-    integer(qmckl_exit_code) :: last_rc
-
-    flush(output_unit)
-    ! qmckl_check prints the stored error and requires a valid context.
-    if (rc == QMCKL_INVALID_CONTEXT .or. context == QMCKL_NULL_CONTEXT) then
-      write(error_unit, '(a)') 'QMCkl: invalid context'
-      flush(error_unit)
-    else
-      last_rc = qmckl_check(context, rc)
-    end if
-    call abort()
-  end subroutine abort_qmckl
-
 #else
 
   implicit none

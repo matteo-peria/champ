@@ -28,6 +28,7 @@ subroutine orbitals_qmckl(x,rvec_en,r_en)
     integer*8 :: na8, i_image, ivgl, i_basis, i_elec
     real(dp), dimension(3) :: r_image
     real(dp) :: rnorm
+    character*(1024) :: err_message = ''
 
     integer :: i, iorb, k, m
 
@@ -123,6 +124,7 @@ subroutine orbitalse_qmckl(iel,x,rvec_en,r_en,iflag)
     real(dp), allocatable :: mo_vgl_qmckl(:,:)
     integer :: rc
     integer*8 :: n8, na8, i_image, ivgl, i_basis
+    character*(1024) :: err_message = ''
     real(dp), allocatable :: ao_vgl_qmckl(:,:,:)
     real(dp), allocatable :: ao_qmckl(:,:)
     real(dp), dimension(3) :: xiel
@@ -144,7 +146,9 @@ subroutine orbitalse_qmckl(iel,x,rvec_en,r_en,iflag)
     rc = qmckl_set_point(qmckl_ctx(ictx), 'N', 1_8, x(1:3,iel), 3_8)
     if (rc /= QMCKL_SUCCESS) then
         print *, 'Error setting electron coords orbitalse'
-        call abort_qmckl(qmckl_ctx(ictx), rc)
+        call qmckl_last_error(qmckl_ctx(ictx),err_message,1024*1_8)
+        print *, trim(err_message)
+        call abort()
     end if
 
     allocate(mo_vgl_qmckl(n8, 5))
@@ -196,6 +200,7 @@ subroutine orbitalse_qmckl_bf(x,indices, iflag)
     real(dp), allocatable :: new_coords(:,:)
     integer :: rc, points, idx
     integer*8 :: n8
+    character*(1024) :: err_message = ''
 
     if (iflag .eq. 0) then
         ictx = 1
@@ -228,7 +233,9 @@ subroutine orbitalse_qmckl_bf(x,indices, iflag)
     rc = qmckl_set_point(qmckl_ctx(ictx), 'N', points*1_8, new_coords, points*3_8)
     if (rc /= QMCKL_SUCCESS) then
         print *, 'Error setting electron coords orbitalse'
-        call abort_qmckl(qmckl_ctx(ictx), rc)
+        call qmckl_last_error(qmckl_ctx(ictx),err_message,1024*1_8)
+        print *, trim(err_message)
+        call abort()
     end if
 
     allocate(mo_vgl_qmckl(n8, 5, points))
@@ -304,6 +311,7 @@ subroutine orbitals_quad_qmckl(nxquad,xquad,rvec_en,r_en,orbn,dorbn,da_orbn,iwfo
     real(dp), allocatable :: ao_qmckl(:,:,:)
     real(dp), allocatable :: ao_vgl_qmckl(:,:,:)
     integer*8 :: n8, na8, i_image, ivgl, i_basis
+    character*(1024) :: err_message = ''
     real(dp), allocatable :: xqmckl(:,:)
     real(dp), allocatable :: xqmckl_i(:,:)
     real(dp) :: rnorm
@@ -412,6 +420,7 @@ subroutine orbitals_quad_bf_qmckl(nxquad,xquad,orbn,iwforb,indices)
     real(dp), allocatable :: mo_qmckl(:,:), new_coords(:,:)
     integer :: rc, points
     integer*8 :: n8
+    character*(1024) :: err_message = ''
 
     nadorb_sav=nadorb
 
@@ -512,6 +521,7 @@ subroutine orbitals_init_qmckl(update_coef)
     integer*8                  :: ncheck, ictx, ictx_lim
     integer*8                  :: norb_qmckl(qmckl_no_ctx_max)
     integer, allocatable       :: keep(:)
+    character*(1024)           :: err_message = ''
     integer                    :: k
   
     logical                    :: do_nucl_fitcusp
