@@ -52,8 +52,10 @@
      end subroutine deallocate_force_fin
 
      subroutine allocate_force_mat_n()
-      use sr_mod,  only: mconf
+      use sr_mod,  only: mconf, izvzb
       use system,  only: ncent_tot
+         ! Only the ZVZB force estimator stores force derivatives per sample.
+         if (iforce_analy <= 0 .or. izvzb <= 0) return
          if (.not. allocated(force_o)) allocate (force_o(6*ncent_tot, mconf))
      end subroutine allocate_force_mat_n
 

@@ -126,19 +126,23 @@ contains
 
     !> Allocates memory for SR matrices and arrays.
     subroutine allocate_sr_mat_n()
-      use mstates_mod, only: MSTATES
-      use optwf_func, only: ifunc_omega
-      use sr_mod, only: mparm, mobs, mconf, izvzb, i_sr_rescale
-        if (.not. allocated(elocal)) allocate (elocal(mconf, MSTATES))
+      use optwf_control, only: method
+
+        ! Standard linear accumulates matrices directly. mix_n switches to
+        ! sr_n and lin_d after allocation, so it needs the stored samples.
+        if (method /= 'linear') then
+            if (.not. allocated(elocal)) allocate (elocal(mconf, MSTATES))
+            if (.not. allocated(sr_ho)) allocate (sr_ho(mparm, mconf))
+            if (.not. allocated(sr_o)) allocate (sr_o(mparm, mconf, MSTATES))
+            if (.not. allocated(wtg)) allocate (wtg(mconf, MSTATES))
+        end if
+
         if (.not. allocated(h_sr)) allocate (h_sr(mparm, MSTATES))
         if (.not. allocated(h_sr_penalty)) allocate (h_sr_penalty(mparm,MSTATES))
         if (.not. allocated(isr_lambda)) allocate (isr_lambda(MSTATES*(MSTATES-1)/2))
         if (.not. allocated(sr_lambda)) allocate (sr_lambda(MSTATES,MSTATES))
         if (.not. allocated(s_diag)) allocate (s_diag(mparm, MSTATES))
         if (.not. allocated(s_ii_inv)) allocate (s_ii_inv(mparm, MSTATES))
-        if (.not. allocated(sr_ho)) allocate (sr_ho(mparm, mconf))
-        if (.not. allocated(sr_o)) allocate (sr_o(mparm, mconf, MSTATES))
-        if (.not. allocated(wtg)) allocate (wtg(mconf, MSTATES))
         if (.not. allocated(obs_tot)) allocate (obs_tot(mobs, MSTATES))
     end subroutine allocate_sr_mat_n
 
